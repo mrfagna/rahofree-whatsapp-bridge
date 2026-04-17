@@ -111,7 +111,7 @@ app.get('/', (req, res) => res.json({ status: 'ok', service: 'RahoFree WhatsApp 
 // ── GET QR code for a company ─────────────────────────────────
 app.post('/session/start', auth, async (req, res) => {
   const { company_id } = req.body;
-  if (!company_id) return res.status(400).json({ success: false, message: 'company_id required' });
+  if (company_id == null || company_id === '') return res.status(400).json({ success: false, message: 'company_id required' });
 
   try {
     const session = await createSession(String(company_id));
@@ -137,8 +137,8 @@ app.post('/session/start', auth, async (req, res) => {
 // ── Get session status ────────────────────────────────────────
 app.get('/session/status', auth, async (req, res) => {
   const { company_id } = req.query;
-  if (!company_id) return res.status(400).json({ success: false, message: 'company_id required' });
-  const s = sessions[company_id];
+  if (company_id == null || company_id === '') return res.status(400).json({ success: false, message: 'company_id required' });
+  const s = sessions[String(company_id)];
   if (!s) {
     // Check if auth files exist (previously connected)
     const authDir = path.join(SESSIONS_DIR, `company_${company_id}`);
